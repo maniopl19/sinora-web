@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1020"><meta name="description" content="سینورا؛ دنیایی از داستان‌ها برای تماشا">
-  <title>سینورا | دنیای داستان‌ها</title><link rel="icon" href="/assets/sinora-gold-mark.png"><link rel="stylesheet" href="/sinora-tv11.css">
-  <script defer src="/start-check-tv11.js"></script>
+  <title>سینورا | دنیای داستان‌ها</title><link rel="icon" href="/assets/sinora-gold-mark.png"><link rel="stylesheet" href="/sinora-tv13.css">
+  <script defer src="/start-check-tv13.js"></script>
   <script defer src="/polyfills-tv7.js"></script>
-  <script defer src="/app-core-tv11.js"></script>
-  <script defer src="/player-enhancements-v1.js"></script>
+  <script defer src="/account-panel-v1.js"></script>
+  <script defer src="/app-core-tv13.js"></script>
+  <script defer src="/player-enhancements-v2.js"></script>
   <script defer src="/screen-nav-v1.js"></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
     <a href="#/" class="brand" aria-label="سینورا، خانه"><img src="/assets/sinora-gold-mark.png" alt=""><span><strong>SINORA</strong><small>دنیای داستان‌ها</small></span></a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="باز کردن منو">☰ <span>منو</span></button>
     <nav id="primary-nav" class="nav" aria-label="ناوبری اصلی">
-      <a href="#/" data-nav="home">خانه</a><a href="#/movies" data-nav="movies">فیلم‌ها</a><a href="#/series" data-nav="series">سریال‌ها</a><a href="#/kids" data-nav="kids">کودک</a><a href="#/versions" data-nav="versions">زیرنویس و دوبله</a><a href="#/countries" data-nav="countries">کشورها</a><a href="#/favorites" data-nav="favorites">فهرست من</a><a href="#/history" data-nav="history">ادامه تماشا</a>
+      <a href="#/" data-nav="home">خانه</a><a href="#/movies" data-nav="movies">فیلم‌ها</a><a href="#/series" data-nav="series">سریال‌ها</a><a href="#/kids" data-nav="kids">کودک</a><a href="#/versions" data-nav="versions">زیرنویس و دوبله</a><a href="#/countries" data-nav="countries">کشورها</a><a href="#/favorites" data-nav="favorites">فهرست من</a><a href="#/history" data-nav="history">ادامه تماشا</a><a href="#/account" data-nav="account">حساب من</a>
     </nav>
     <a class="search-link" href="#/search" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.1 4.1"/></svg><span>جست‌وجو</span><kbd>/</kbd></a>
   </div></header>
@@ -31,6 +32,7 @@
         <div class="player-control-group"><button class="player-control primary-control" id="player-toggle" type="button" aria-label="پخش">▶ <span>پخش</span></button><button class="player-control" id="player-back" type="button" aria-label="ده ثانیه عقب">↶ ۱۰</button><button class="player-control" id="player-forward" type="button" aria-label="ده ثانیه جلو">۱۰ ↷</button></div>
         <div class="player-control-group player-options"><button class="player-control" id="player-mute" type="button" aria-label="بی‌صدا">صدا</button><label class="player-speed-label" for="player-speed">سرعت</label><select class="player-control player-speed" id="player-speed" aria-label="سرعت پخش"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button class="player-control" id="player-subtitles" type="button">زیرنویس VTT</button><input id="player-subtitle-file" type="file" accept=".vtt,text/vtt" tabindex="-1"><button class="player-control" id="player-fullscreen" type="button">تمام‌صفحه</button></div>
       </div>
+      <div class="player-jump"><label for="player-jump-time">رفتن به زمان</label><input id="player-jump-time" class="player-control player-jump-time" type="text" inputmode="numeric" placeholder="17:00" aria-label="زمان مورد نظر، برای مثال ۱۷:۰۰" maxlength="12" dir="ltr"><button id="player-jump-go" class="player-control" type="button">برو</button><span>مثلاً 17:00</span></div>
       <p id="player-message" class="player-message" role="status">پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.</p>
       <p class="player-hint">برای کنترل دقیق‌تر می‌توانید از کنترل‌های خود ویدیو هم استفاده کنید. زیرنویس فقط WebVTT است و به پشتیبانی مرورگر بستگی دارد.</p>
     </div>
