@@ -79,3 +79,5 @@ html,body{background:#141414;color:#f2f2f2}body{font-family:Vazir,Arial,sans-ser
  .search-link{margin-right:auto}
 }
 .legacy-tv body{background:#141414;color:#f2f2f2}
+.versions-filters{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.versions-group{display:flex;flex-wrap:wrap;gap:8px}.versions-group .button{min-width:112px}.versions-status{text-align:center;padding:20px;line-height:2}.versions-page>.muted{line-height:2;padding:5px 0 15px}
