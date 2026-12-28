@@ -1,0 +1,48 @@
+import pg from 'pg';
+import { createAccountService, normalizePhone } from './accounts.mjs';
+
+export function poolFromEnv(){
+  if(!process.env.DATABASE_URL)return null;
+  const u=new URL(process.env.DATABASE_URL);u.searchParams.delete('sslmode');u.searchParams.delete('sslrootcert');
+  const ca=(process.env.SINORA_DB_CA||'').replace(/\\n/g,'\n');
+  // Fail closed: never disable TLS certificate verification.
+  return new pg.Pool({connectionString:u.toString(),ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:8,connectionTimeoutMillis:7000,idleTimeoutMillis:30000});
+}
+function cookies(req){const out={};for(const x of String(req.headers.cookie||'').split(';')){const at=x.indexOf('=');if(at>0)out[x.slice(0,at).trim()]=x.slice(at+1).trim();}return out;}
+function readJson(req){return new Promise((resolve,reject)=>{let body='',bytes=0,tooBig=false;req.on('data',chunk=>{bytes+=chunk.length;if(bytes>8192){tooBig=true;body='';}else if(!tooBig)body+=chunk;});req.on('end',()=>{if(tooBig)return reject(Object.assign(new Error('درخواست بیش از حد بزرگ است.'),{status:413}));try{const v=JSON.parse(body||'{}');if(!v||typeof v!=='object'||Array.isArray(v))throw Error();resolve(v);}catch{reject(Object.assign(new Error('درخواست معتبر نیست.'),{status:400}));}});req.on('error',reject);});}
+const fail=(status,message)=>Object.assign(new Error(message),{status});
+export function createAccountRouter(pool,{adminPhone=process.env.SINORA_ADMIN_PHONE||'',adminPassword=process.env.SINORA_ADMIN_PASSWORD||'',secureCookies=!(process.env.SINORA_DEV_INSECURE_COOKIES==='1'&&!process.env.ALTARE&&process.env.NODE_ENV!=='production')}={}){
+  const service=pool?createAccountService(pool,{adminPhone,adminPassword}):null,limits=new Map();let hashing=0;
+  async function limited(task){if(hashing>=8)throw fail(429,'درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.');hashing++;try{return await task();}finally{hashing--;}}
+  const cookie=(value,maxAge)=>`sinora_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureCookies?'; Secure':''}`;
+  function reply(res,status,obj,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra});res.end(JSON.stringify(obj));}
+  function sameOrigin(req){try{const h=req.headers.origin||req.headers.referer;if(!h)return false;const origin=new URL(h);return (origin.protocol==='https:'||(!secureCookies&&origin.protocol==='http:'))&&origin.host.toLowerCase()===String(req.headers.host||'').toLowerCase();}catch{return false;}}
+  function throttle(key,max,ms){const now=Date.now();if(limits.size>10000)for(const [k,v] of limits)if(v.until<now)limits.delete(k);if(limits.size>15000)throw fail(429,'درخواست‌ها زیاد است؛ کمی بعد تلاش کنید.');let item=limits.get(key);if(!item||item.until<now){item={n:0,until:now+ms};limits.set(key,item);}if(++item.n>max)throw fail(429,'تلاش‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.');}
+  async function handler(req,res,path){
+    try{
+      if(!service)throw fail(503,'حساب‌ها هنوز در سرور فعال نشده‌اند.');
+      if(!['GET','POST'].includes(req.method))throw fail(405,'روش درخواست پشتیبانی نمی‌شود.');
+      if(req.method==='POST'&&(!sameOrigin(req)||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||'')))throw fail(403,'درخواست مجاز نیست.');
+      const body=req.method==='POST'?await readJson(req):{},token=cookies(req).sinora_session||'';
+      const ip=req.socket.remoteAddress||'unknown';
+      if(path==='/api/account/register'&&req.method==='POST'){
+        throttle('ip:'+ip,400,600000);throttle('phone:'+normalizePhone(body.phone),6,600000);
+        if(body.acceptPrivacy!==true)throw fail(400,'برای ساخت حساب باید اطلاعیه حریم خصوصی را بپذیرید.');
+        const result=await limited(()=>service.register(body.phone,body.password));return reply(res,201,{user:result.user},{'Set-Cookie':cookie(result.token,2592000)});
+      }
+      if(path==='/api/account/login'&&req.method==='POST'){
+        throttle('ip:'+ip,400,600000);throttle('phone:'+normalizePhone(body.phone),6,600000);
+        const result=await limited(()=>service.login(body.phone,body.password));return reply(res,200,{user:result.user},{'Set-Cookie':cookie(result.token,2592000)});
+      }
+      if(path==='/api/account/logout'&&req.method==='POST'){await service.logout(token);return reply(res,200,{ok:true},{'Set-Cookie':cookie('',0)});}
+      const session=await service.getSession(token);
+      if(path==='/api/account/me'&&req.method==='GET')return reply(res,200,{user:session?service.userView(session):null});
+      if(!session)throw fail(401,'ابتدا وارد حساب شوید.');
+      if(path==='/api/account/watch'&&req.method==='POST'){throttle('watch:'+session.id,120,60000);await service.watch(session,body.kind,body.playing);return reply(res,200,{ok:true});}
+      if(path==='/api/account/delete'&&req.method==='POST'){throttle('delete:'+session.id,6,600000);await limited(()=>service.remove(session,body.password));return reply(res,200,{ok:true},{'Set-Cookie':cookie('',0)});}
+      if(path==='/api/account/admin/users'&&req.method==='GET'){if(session.role!=='admin')throw fail(403,'دسترسی ندارید.');const raw=new URL(req.url,'http://internal').searchParams.get('page')||'0';if(!/^\d{1,6}$/.test(raw)||Number(raw)>100000)throw fail(400,'صفحه معتبر نیست.');return reply(res,200,await service.report(Number(raw)));}
+      throw fail(404,'مسیر پیدا نشد.');
+    }catch(e){const status=e.status||503;return reply(res,status,{error:e.status?e.message:'اتصال به بخش حساب برقرار نشد. تنظیمات پایگاه داده را بررسی کنید.'});}
+  }
+  return {handler,service};
+}

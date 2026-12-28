@@ -3,6 +3,8 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { catalogPath, fetchCatalog } from './catalog.mjs';
+import { poolFromEnv, createAccountRouter } from './account-http.mjs';
+const accountRouter=createAccountRouter(poolFromEnv());
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const port = Number(process.env.PORT || 3000);
 const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.ttf':'font/ttf', '.svg':'image/svg+xml' };
@@ -11,8 +13,9 @@ const json = (res, code, body) => { res.writeHead(code, { ...headers, 'Content-T
 const cache = new Map();
 export const server = http.createServer(async (req, res) => {
   try {
-    if (!['GET', 'HEAD'].includes(req.method)) return json(res,405,{error:'Method not allowed'});
     const u = new URL(req.url, 'http://localhost');
+    if (u.pathname.startsWith('/api/account/')) return await accountRouter.handler(req,res,u.pathname);
+    if (!['GET', 'HEAD'].includes(req.method)) return json(res,405,{error:'Method not allowed'});
     if (u.pathname.startsWith('/api/')) {
       if (u.pathname === '/api/health') return json(res,200,{ok:true});
       const key = process.env.SINORA_API_KEY || undefined;
