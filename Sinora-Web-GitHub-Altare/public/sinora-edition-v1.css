@@ -1,0 +1,19 @@
+/* Edition details: restrained typography, color and focus treatments across the catalogue. */
+.site-header{background:#111626;border-bottom:1px solid #353745}
+.brand strong{letter-spacing:.21em;color:#f4dfb9}
+.nav a{border-bottom-color:transparent}.nav a.active,.nav a:hover{color:#f1d297;border-bottom-color:#e6c58a}
+.hero-kicker,.eyebrow{color:#e0c48d}.hero-kicker:before{width:42px;background:#e0c48d}
+.hero-copy h1,.detail-copy h1{letter-spacing:0;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hero-bottom{padding-top:12px;border-top:1px solid rgba(223,197,155,.28)}
+.section-heading{border-bottom:1px solid #393c4b;padding-bottom:18px}.section-heading h2{letter-spacing:0}
+.view-all{color:#e5ca9c}.view-all:hover{color:#fff}
+.editorial-tile,.poster-art{border-color:#42414a;background-color:#22273a}
+.poster-info h3{color:#f2f1f0}.poster-info p{color:#b9bdc9}
+.page-top:before{width:60px;background:#dec084}.page-top .eyebrow{color:#dec084}
+.detail-section{border-color:#40414a}.detail-section h2{color:#efdfc2}
+.button.primary{background:#e6c58a;color:#211a15}.button.primary:hover{background:#f0d4a1}
+.select,.input{border-color:#535361}.state{border-color:#46404b}
+.legacy-tv .hero-copy h1,.legacy-tv .detail-copy h1{text-shadow:none}
+.legacy-tv .nav a.active{color:#f2d49d;border-bottom-color:#e6c58a}
+.legacy-tv .hero-bottom{border-top:1px solid #5d5660}
+.legacy-tv .section-heading{padding-bottom:15px}

@@ -6,9 +6,13 @@
   <title>سینورا | دنیای داستان‌ها</title><link rel="icon" href="/assets/sinora-gold-mark.png"><link rel="stylesheet" href="/styles-compat.css?tv=6">
   <link rel="stylesheet" href="/tv-layout.css?tv=6">
   <link rel="stylesheet" href="/sinora-refresh.css?tv=6">
-  <script defer src="/start-check-tv7.js"></script>
+  <link rel="stylesheet" href="/player-stage-v1.css">
+  <link rel="stylesheet" href="/sinora-edition-v1.css">
+  <link rel="stylesheet" href="/sinora-atelier-v1.css">
+  <script defer src="/start-check-tv8.js"></script>
   <script defer src="/polyfills-tv7.js"></script>
-  <script defer src="/app-core-tv7.js"></script>
+  <script defer src="/app-core-tv8.js"></script>
+  <script defer src="/player-enhancements-v1.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">رفتن به محتوا</a>
@@ -21,6 +25,18 @@
   </div></header>
   <main id="main" tabindex="-1"><div class="loading-screen"><div class="spinner"></div><p>در حال آماده‌سازی سینورا...</p></div></main>
   <footer class="footer"><div><strong>SINORA</strong><span>هر داستان، دریچه‌ای تازه</span></div><p>سینورا · ساخته‌شده برای دوست‌داران داستان</p><div class="footer-links"><a href="https://github.com/MRcodad" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://t.me/Iamthemani" target="_blank" rel="noopener noreferrer">Telegram</a></div></footer>
-  <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title"><div class="player-head"><div><span class="eyebrow">SINORA PLAYER</span><h2 id="player-title">پخش</h2></div><button id="close-player" class="icon-button" aria-label="بستن پخش‌کننده">✕</button></div><video id="video" controls playsinline preload="metadata"></video><p id="player-message" class="player-message">پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.</p></dialog>
+  <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
+    <div class="player-topline"><div><span class="player-overline">SINORA / SCREENING ROOM</span><h2 id="player-title">پخش</h2><span class="player-subline">اتاق تماشای سینورا</span></div><button id="close-player" class="player-close" aria-label="بستن پخش‌کننده">✕ <span>بستن</span></button></div>
+    <div class="player-screen"><video id="video" controls playsinline preload="metadata"></video></div>
+    <div class="player-deck">
+      <div class="player-progress-line" dir="ltr"><span id="player-current">00:00</span><input id="player-seek" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش" disabled><span id="player-duration">--:--</span></div>
+      <div class="player-controls">
+        <div class="player-control-group"><button class="player-control primary-control" id="player-toggle" type="button" aria-label="پخش">▶ <span>پخش</span></button><button class="player-control" id="player-back" type="button" aria-label="ده ثانیه عقب">↶ ۱۰</button><button class="player-control" id="player-forward" type="button" aria-label="ده ثانیه جلو">۱۰ ↷</button></div>
+        <div class="player-control-group player-options"><button class="player-control" id="player-mute" type="button" aria-label="بی‌صدا">صدا</button><label class="player-speed-label" for="player-speed">سرعت</label><select class="player-control player-speed" id="player-speed" aria-label="سرعت پخش"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button class="player-control" id="player-subtitles" type="button">زیرنویس VTT</button><input id="player-subtitle-file" type="file" accept=".vtt,text/vtt" tabindex="-1"><button class="player-control" id="player-fullscreen" type="button">تمام‌صفحه</button></div>
+      </div>
+      <p id="player-message" class="player-message" role="status">پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.</p>
+      <p class="player-hint">برای کنترل دقیق‌تر می‌توانید از کنترل‌های خود ویدیو هم استفاده کنید. زیرنویس فقط WebVTT است و به پشتیبانی مرورگر بستگی دارد.</p>
+    </div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body></html>
