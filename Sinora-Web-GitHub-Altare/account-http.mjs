@@ -1,10 +1,18 @@
 import pg from 'pg';
 import { createAccountService, normalizePhone } from './accounts.mjs';
 
+// Preserve certificate verification while accepting both real newlines and
+// escaped newlines from environment-variable editors.
+export function normalizeCACert(value){
+  const text=String(value||'').replace(/\\r\\n|\\n|\\r/g,'\n').trim();
+  const blocks=[];const re=/-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/g;let match;
+  while((match=re.exec(text))){const body=match[1].replace(/\s+/g,'');if(!body||!/^[A-Za-z0-9+/=]+$/.test(body))return text;const rows=body.match(/.{1,64}/g)||[];blocks.push('-----BEGIN CERTIFICATE-----\n'+rows.join('\n')+'\n-----END CERTIFICATE-----');}
+  return blocks.length?blocks.join('\n')+'\n':text;
+}
 export function poolFromEnv(){
   if(!process.env.DATABASE_URL)return null;
   const u=new URL(process.env.DATABASE_URL);u.searchParams.delete('sslmode');u.searchParams.delete('sslrootcert');
-  const ca=(process.env.SINORA_DB_CA||'').replace(/\\n/g,'\n');
+  const ca=normalizeCACert(process.env.SINORA_DB_CA);
   // Fail closed: never disable TLS certificate verification.
   return new pg.Pool({connectionString:u.toString(),ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:8,connectionTimeoutMillis:7000,idleTimeoutMillis:30000});
 }
