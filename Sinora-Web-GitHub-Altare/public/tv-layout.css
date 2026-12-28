@@ -1,0 +1,46 @@
+/* Low-overhead layout for Samsung Tizen 3 / Chromium 47. */
+.legacy-tv *,.legacy-tv *:before,.legacy-tv *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important;box-sizing:border-box}
+.legacy-tv body{background:#0c1020;color:#f5f5fa;line-height:1.8}
+.legacy-tv .site-header{position:relative;background:#11182b;border-bottom:1px solid #373e55;backdrop-filter:none}
+.legacy-tv .header-inner{min-height:84px;padding:10px 4%;display:flex;align-items:center}
+.legacy-tv .brand{margin-left:28px;min-width:155px}.legacy-tv .brand img{margin-left:10px}.legacy-tv .brand span{line-height:1.6}
+.legacy-tv .nav{display:flex;flex:1;overflow-x:auto;overflow-y:hidden;white-space:nowrap;min-width:0}
+.legacy-tv .nav a{display:block;flex:none;padding:18px 10px;font-size:16px;line-height:1.8;color:#c8cedf}
+.legacy-tv .nav a.active{color:#fff;border-bottom:3px solid #b9a4fa}.legacy-tv .search-link{margin-right:18px;flex:none}
+.legacy-tv .search-link svg{margin-left:9px}.legacy-tv .search-link kbd{display:none}
+.legacy-tv .hero,.legacy-tv .detail-hero{min-height:490px;background:#1a2034;overflow:hidden}
+.legacy-tv .hero-art{position:absolute;top:0;right:0;bottom:auto;left:auto;width:100%;height:100%;object-fit:cover;opacity:.35}
+.legacy-tv .hero:before,.legacy-tv .detail-hero:before{top:0;right:0;bottom:0;left:0;z-index:1;background:linear-gradient(to left,rgba(12,16,32,.96),rgba(12,16,32,.60))}
+.legacy-tv .hero-content,.legacy-tv .detail-content{position:relative;z-index:2;padding:60px 5% 100px}
+.legacy-tv .hero-copy,.legacy-tv .detail-copy{max-width:700px}.legacy-tv h1,.legacy-tv .page-top h1,.legacy-tv .detail-copy h1{font-size:42px;line-height:1.5;letter-spacing:0;margin:16px 0}
+.legacy-tv h2,.legacy-tv .section-heading h2{font-size:28px;line-height:1.6}.legacy-tv h3{line-height:1.6}
+.legacy-tv .hero-description{display:block;font-size:18px;line-height:2;max-height:7em;overflow:hidden;margin:18px 0 24px}
+.legacy-tv .meta{display:flex;flex-wrap:wrap;line-height:2}.legacy-tv .meta span{margin-left:15px}
+.legacy-tv .actions{display:flex;flex-wrap:wrap;align-items:center;margin-top:20px}.legacy-tv .actions>*{margin:0 0 12px 12px}
+.legacy-tv .button{min-height:52px;padding:10px 20px;border:1px solid #5a6072;background:#2b3043;color:#fff;line-height:1.8;font-size:17px}
+.legacy-tv .button.primary{background:#e8c982;color:#221a17}.legacy-tv .button.purple{background:#765abf;color:#fff}
+.legacy-tv .hero-bottom{left:5%;right:5%;bottom:18px;align-items:flex-end}.legacy-tv .home-content{margin-top:20px}
+.legacy-tv .section{margin:55px 0}.legacy-tv .section-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.legacy-tv .section-heading p,.legacy-tv .page-top p{font-size:17px;line-height:1.9;color:#c6ccdc}.legacy-tv .view-all{font-size:16px;margin-right:20px}
+.legacy-tv .grid,.legacy-tv .poster-row,.legacy-tv .editorial-grid{display:flex;flex-wrap:wrap;gap:0;margin:0 -10px}
+.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{display:block;width:25%;padding:10px;flex:none}
+.legacy-tv .editorial-grid>.editorial-tile,.legacy-tv .editorial-grid>.editorial-tile:first-child{display:block;position:relative;width:31%;height:310px;min-height:310px;margin:1%;flex:none;overflow:hidden;background:#20283e}
+.legacy-tv .editorial-tile img{position:absolute;top:0;right:0;left:0;bottom:0;width:100%;height:100%;object-fit:cover}
+.legacy-tv .editorial-tile:after{top:0;right:0;bottom:0;left:0;background:linear-gradient(to top,rgba(8,11,24,.95),rgba(8,11,24,0) 75%)}
+.legacy-tv .tile-copy{right:15px;left:15px;bottom:15px;z-index:2}.legacy-tv .tile-copy h3,.legacy-tv .editorial-tile:first-child .tile-copy h3{font-size:20px;line-height:1.6}
+.legacy-tv .poster-art{position:relative;display:block;height:0;padding-bottom:150%;background:#242b40;border:1px solid #424a60;overflow:hidden}
+.legacy-tv .poster-art img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.legacy-tv .poster-art:after{top:50%;right:0;bottom:0;left:0;background:linear-gradient(transparent,rgba(8,11,24,.6))}
+.legacy-tv .poster-info{padding:10px 3px;min-height:80px}.legacy-tv .poster-info h3{font-size:17px;line-height:1.7;white-space:normal;overflow:visible;text-overflow:clip}
+.legacy-tv .poster-info p{font-size:15px;line-height:1.7;color:#bfc6d7}.legacy-tv .heart{left:20px;top:20px;background:#24283c;border:1px solid #ddd}
+.legacy-tv .page-top{padding-top:45px;padding-bottom:25px}.legacy-tv .filters{display:flex;flex-wrap:wrap}.legacy-tv .filters>*{margin:0 0 12px 12px}
+.legacy-tv .input,.legacy-tv .select{background:#20283e;color:#fff;border:1px solid #69718a;padding:12px 15px;min-height:52px;font-size:17px}
+.legacy-tv .filter-note{font-size:15px;margin:5px 0 20px}.legacy-tv .search-form>*{margin:0 0 10px 12px}
+.legacy-tv .source-row,.legacy-tv .episode-row{display:flex;align-items:center;justify-content:space-between;background:#20283e;border:1px solid #444b61;padding:16px 18px;margin:12px 0;line-height:1.9}
+.legacy-tv .detail-section p{font-size:18px;line-height:2}.legacy-tv .detail-section h2{margin-bottom:15px}
+.legacy-tv .state{background:#20283e;border:1px solid #444b61}.legacy-tv .skeleton{height:220px;background:#252c41}
+.legacy-tv .footer{display:flex;flex-wrap:wrap;background:#101526;line-height:2}.legacy-tv .footer>*{margin:10px}
+.legacy-tv .player-dialog[open]{position:fixed;top:2%;left:2%;right:2%;z-index:100;width:94%;max-height:94%;overflow:auto;background:#101526;box-shadow:0 0 0 1000px rgba(3,4,13,.9)}
+.legacy-tv a:focus,.legacy-tv button:focus,.legacy-tv input:focus,.legacy-tv select:focus{outline:4px solid #e8c982;outline-offset:4px}
+@media(max-width:1000px){.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:33.333%}.legacy-tv .brand{min-width:55px}.legacy-tv .brand span{display:none}}
+@media(max-width:700px){.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:50%}.legacy-tv .editorial-grid>.editorial-tile,.legacy-tv .editorial-grid>.editorial-tile:first-child{width:48%;height:210px;min-height:210px}.legacy-tv h1,.legacy-tv .page-top h1{font-size:32px}}
