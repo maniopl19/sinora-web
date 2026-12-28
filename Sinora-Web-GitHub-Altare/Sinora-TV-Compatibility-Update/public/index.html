@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1020"><meta name="description" content="سینورا؛ دنیایی از داستان‌ها برای تماشا">
+  <title>سینورا | دنیای داستان‌ها</title><link rel="icon" href="/assets/sinora-gold-mark.png"><link rel="stylesheet" href="/styles-compat.css">
+  <script defer src="/start-check.js"></script>
+  <script defer src="/app-compat.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوا</a>
+  <header class="site-header"><div class="header-inner">
+    <a href="#/" class="brand" aria-label="سینورا، خانه"><img src="/assets/sinora-gold-mark.png" alt=""><span><strong>SINORA</strong><small>دنیای داستان‌ها</small></span></a>
+    <nav class="nav" aria-label="ناوبری اصلی">
+      <a href="#/" data-nav="home">خانه</a><a href="#/movies" data-nav="movies">فیلم‌ها</a><a href="#/series" data-nav="series">سریال‌ها</a><a href="#/countries" data-nav="countries">کشورها</a><a href="#/favorites" data-nav="favorites">فهرست من</a><a href="#/history" data-nav="history">ادامه تماشا</a>
+    </nav>
+    <a class="search-link" href="#/search" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.1 4.1"/></svg><span>جست‌وجو</span><kbd>/</kbd></a>
+  </div></header>
+  <main id="main" tabindex="-1"><div class="loading-screen"><div class="spinner"></div><p>در حال آماده‌سازی سینورا...</p></div></main>
+  <footer class="footer"><div><strong>SINORA</strong><span>هر داستان، دریچه‌ای تازه</span></div><p>سینورا · ساخته‌شده برای دوست‌داران داستان</p><div class="footer-links"><a href="https://github.com/MRcodad" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://t.me/Iamthemani" target="_blank" rel="noopener noreferrer">Telegram</a></div></footer>
+  <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title"><div class="player-head"><div><span class="eyebrow">SINORA PLAYER</span><h2 id="player-title">پخش</h2></div><button id="close-player" class="icon-button" aria-label="بستن پخش‌کننده">✕</button></div><video id="video" controls playsinline preload="metadata"></video><p id="player-message" class="player-message">پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.</p></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body></html>
