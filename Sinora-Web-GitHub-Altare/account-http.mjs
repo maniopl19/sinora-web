@@ -70,5 +70,6 @@ export function createAccountRouter(pool,{adminPhone=process.env.SINORA_ADMIN_PH
       throw fail(404,'مسیر پیدا نشد.');
     }catch(e){const status=e.status||503;if(!e.status)logDiagnostic(accountDiagnostic(e));return reply(res,status,{error:e.status?e.message:'اتصال به بخش حساب برقرار نشد. تنظیمات پایگاه داده را بررسی کنید.'});}
   }
-  return {handler,service};
+  async function sessionFromRequest(req){const token=cookies(req).sinora_session||'';if(!token||!service)return null;return service.getSession(token);}
+  return {handler,service,sessionFromRequest};
 }
