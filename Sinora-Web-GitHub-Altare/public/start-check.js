@@ -24,7 +24,7 @@
   var scripts = document.getElementsByTagName('script');
   var i;
   for (i = 0; i < scripts.length; i++) {
-    if (scripts[i].src && scripts[i].src.indexOf('/app-tv5.js') !== -1) {
+    if (scripts[i].src && scripts[i].src.indexOf('/app-tv6.js') !== -1) {
       scripts[i].addEventListener('load', function () { scriptStatus = 'loaded'; });
       scripts[i].addEventListener('error', function () { scriptStatus = 'failed'; });
     }
@@ -38,7 +38,7 @@
     var detail = document.createElement('p');
     detail.setAttribute('dir', 'ltr');
     detail.style.cssText = 'direction:ltr;text-align:left;max-width:88vw;white-space:normal;word-break:break-word;font:16px sans-serif;color:#fff;background:#222;padding:16px;margin:12px auto;';
-    detail.textContent = 'Diagnostic TV-5 | script=' + scriptStatus + ' | start=' + (window.__sinoraBundleStarted ? 'yes' : 'no') + ' | end=' + (window.__sinoraBundleFinished ? 'yes' : 'no') + ' | error=' + (problem || 'none') + ' | fetch=' + typeof window.fetch + ' | Promise=' + typeof window.Promise + ' | URL=' + typeof window.URL + ' | URLSearchParams=' + typeof window.URLSearchParams + ' | browser=' + navigator.userAgent;
+    detail.textContent = 'Diagnostic TV-6 | script=' + scriptStatus + ' | start=' + (window.__sinoraBundleStarted ? 'yes' : 'no') + ' | end=' + (window.__sinoraBundleFinished ? 'yes' : 'no') + ' | error=' + (problem || 'none') + ' | fetch=' + typeof window.fetch + ' | Promise=' + typeof window.Promise + ' | URL=' + typeof window.URL + ' | URLSearchParams=' + typeof window.URLSearchParams + ' | browser=' + navigator.userAgent;
     loading.appendChild(detail);
   }, 20000);
 }());

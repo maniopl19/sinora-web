@@ -1,0 +1,37 @@
+/* Sinora editorial refresh; colors and dimensions have fallbacks for older TVs. */
+.site-header{border-bottom:1px solid #34374a;background:#101426}
+.brand strong{color:#f2dfbe}.nav a.active{color:#f9e9c7;border-bottom-color:#e3bf77}
+.page-top{position:relative;padding-bottom:38px;border-bottom:1px solid #44404d}
+.page-top:before{content:'';display:block;width:44px;height:4px;margin-bottom:20px;background:#d7b878}
+.page-top .eyebrow,.section-heading .eyebrow{color:#ddc48e}
+.page-top h1{letter-spacing:0}.section-heading h2{letter-spacing:0}
+.poster-art{border:1px solid #3d4052;background-color:#222a3a}
+.poster-info h3{line-height:1.7}.poster-info p{color:#b6bbc9}
+.poster-art:focus,.editorial-tile:focus{outline:4px solid #e8c982;outline-offset:3px}
+.filter-note{font-size:13px;color:#acb5c8;margin-bottom:15px}
+/* A distinct, calm, warm palette for the animation collection. */
+.kids-shell{background:#111a29;min-height:75vh;padding:26px 0 80px}
+.kids-intro{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:320px;padding:42px 5%;background:#233447;border:1px solid #58616b;border-radius:18px}
+.kids-intro:before{content:'';position:absolute;top:-100px;left:-55px;width:350px;height:350px;border:46px solid rgba(235,189,112,.10);border-radius:50%}
+.kids-copy{position:relative;z-index:1;max-width:660px}
+.kids-kicker{color:#e8c982}.kids-copy h1{font-size:46px;line-height:1.45;margin:12px 0;color:#fff}.kids-copy h1 span{color:#e7c67f}
+.kids-copy p{color:#e0e6e9;font-size:17px;line-height:1.9;max-width:620px}
+.kids-choices{display:flex;flex-wrap:wrap;margin:25px 0 0}.kids-choice{background:#263c4d;color:#f2eee5;border:1px solid #71818c;border-radius:9px;padding:12px 18px;margin:0 0 10px 10px;font:inherit;cursor:pointer;min-height:50px}
+.kids-choice.active{color:#2a2117;background:#e8c982;border-color:#e8c982;font-weight:bold}.kids-choice:focus{outline:4px solid #fff;outline-offset:3px}
+.kids-emblem{position:relative;z-index:1;flex:none;width:220px;height:220px;margin-right:25px;border:1px solid #9f987e;border-radius:50%;background:#31475a;color:#eed9ac;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.kids-emblem span{font-size:34px;line-height:1}.kids-emblem strong{font-size:24px;line-height:1.6}.kids-emblem small{direction:ltr;font:700 9px sans-serif;letter-spacing:.2em;margin-top:10px}
+.kids-notice{display:flex;align-items:flex-start;line-height:1.9;margin:22px 0 48px;padding:16px 20px;border-right:4px solid #dcbf87;background:#252c37;color:#e8e2d7;font-size:14px}
+.kids-notice strong{flex:none;color:#f0cf93;margin-left:15px}.kids-notice span{display:block}
+.kids-library-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #44505a;padding-bottom:17px;margin-bottom:28px}
+.kids-library-head h2{font-size:30px;margin:7px 0}.kids-library-head p{color:#bdcbd2;font-size:14px}.kids-number{color:#d6bd89;font-size:14px;direction:ltr}
+.kids-empty{padding:30px;background:#273548;border-radius:12px;color:#e6edf0;line-height:1.9}.kids-empty[hidden]{display:none}.kids-more-wrap{margin-top:25px}
+/* Tizen 3: six posters at HD, eight on wider screens. No expensive effects. */
+.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:16.666666%;padding:8px}
+.legacy-tv .poster-info h3{font-size:15px;line-height:1.6;max-height:3.2em;overflow:hidden}.legacy-tv .poster-info p{font-size:14px}
+.legacy-tv .poster-info{min-height:70px}.legacy-tv .heart{top:16px;left:16px;width:34px;height:34px}
+.legacy-tv .kids-intro{background:#233447;min-height:300px}.legacy-tv .kids-copy h1{font-size:42px;line-height:1.5}
+.legacy-tv .kids-choices{display:flex;flex-wrap:wrap}.legacy-tv .kids-choice{font-size:17px}.legacy-tv .kids-notice{display:flex;font-size:16px}
+.legacy-tv .kids-library-head{display:flex;align-items:flex-end}.legacy-tv .kids-emblem{display:flex}
+@media(min-width:1600px){.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:12.5%}}
+@media(max-width:1000px){.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:25%}.kids-emblem{width:165px;height:165px}.kids-emblem strong{font-size:19px}}
+@media(max-width:700px){.legacy-tv .grid>.poster,.legacy-tv .poster-row>.poster{width:50%}.kids-intro{display:block;padding:30px 6%;min-height:0}.kids-copy h1{font-size:32px}.kids-emblem{display:none!important}.kids-notice{display:block}.kids-notice strong{display:block;margin-bottom:5px}.kids-library-head h2{font-size:24px}}
