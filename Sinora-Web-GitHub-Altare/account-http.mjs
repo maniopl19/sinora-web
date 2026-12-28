@@ -32,19 +32,23 @@ export function accountDiagnostic(error){
   if(code==='3D000')return 'DATABASE_NOT_FOUND';
   return 'ACCOUNT_SETUP_UNCLASSIFIED';
 }
-export function createAccountRouter(pool,{adminPhone=process.env.SINORA_ADMIN_PHONE||'',adminPassword=process.env.SINORA_ADMIN_PASSWORD||'',secureCookies=!(process.env.SINORA_DEV_INSECURE_COOKIES==='1'&&!process.env.ALTARE&&process.env.NODE_ENV!=='production')}={}){
+export function createAccountRouter(pool,{adminPhone=process.env.SINORA_ADMIN_PHONE||'',adminPassword=process.env.SINORA_ADMIN_PASSWORD||'',secureCookies=!(process.env.SINORA_DEV_INSECURE_COOKIES==='1'&&!process.env.ALTARE&&process.env.NODE_ENV!=='production'),publicOrigins=process.env.SINORA_PUBLIC_ORIGINS||process.env.ALTARE_URL||''}={}){
   const service=pool?createAccountService(pool,{adminPhone,adminPassword}):null,limits=new Map();let hashing=0,lastDiagnostic='',lastDiagnosticAt=0;
   function logDiagnostic(code){const now=Date.now();if(code!==lastDiagnostic||now-lastDiagnosticAt>30000){lastDiagnostic=code;lastDiagnosticAt=now;console.error('[SINORA-ACCOUNT]',code);}}
   async function limited(task){if(hashing>=8)throw fail(429,'درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.');hashing++;try{return await task();}finally{hashing--;}}
   const cookie=(value,maxAge)=>`sinora_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureCookies?'; Secure':''}`;
   function reply(res,status,obj,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra});res.end(JSON.stringify(obj));}
-  function sameOrigin(req){try{const h=req.headers.origin||req.headers.referer;if(!h)return false;const origin=new URL(h);return (origin.protocol==='https:'||(!secureCookies&&origin.protocol==='http:'))&&origin.host.toLowerCase()===String(req.headers.host||'').toLowerCase();}catch{return false;}}
+  // Reverse proxies may replace Host with an internal hostname. Trust only the
+  // public origin configured by the operator/platform, never client-supplied forwarded headers.
+  const trustedOrigins=String(publicOrigins).split(',').map(x=>{try{const u=new URL(x.trim());return (u.protocol==='https:'||(!secureCookies&&u.protocol==='http:'))?u.origin:'';}catch{return '';}}).filter(Boolean);
+  function sameOrigin(req){try{const h=req.headers.origin||req.headers.referer;if(!h)return false;const origin=new URL(h);if(!(origin.protocol==='https:'||(!secureCookies&&origin.protocol==='http:')))return false;if(String(publicOrigins).trim())return trustedOrigins.includes(origin.origin);return origin.host.toLowerCase()===String(req.headers.host||'').toLowerCase();}catch{return false;}}
   function throttle(key,max,ms){const now=Date.now();if(limits.size>10000)for(const [k,v] of limits)if(v.until<now)limits.delete(k);if(limits.size>15000)throw fail(429,'درخواست‌ها زیاد است؛ کمی بعد تلاش کنید.');let item=limits.get(key);if(!item||item.until<now){item={n:0,until:now+ms};limits.set(key,item);}if(++item.n>max)throw fail(429,'تلاش‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.');}
   async function handler(req,res,path){
     try{
       if(!service){logDiagnostic('DATABASE_URL_MISSING');throw fail(503,'حساب‌ها هنوز در سرور فعال نشده‌اند.');}
       if(!['GET','POST'].includes(req.method))throw fail(405,'روش درخواست پشتیبانی نمی‌شود.');
-      if(req.method==='POST'&&(!sameOrigin(req)||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||'')))throw fail(403,'درخواست مجاز نیست.');
+      if(req.method==='POST'&&!sameOrigin(req)){logDiagnostic('REQUEST_ORIGIN_MISMATCH');throw fail(403,'درخواست مجاز نیست.');}
+      if(req.method==='POST'&&!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||'')){logDiagnostic('REQUEST_CONTENT_TYPE');throw fail(403,'درخواست مجاز نیست.');}
       const body=req.method==='POST'?await readJson(req):{},token=cookies(req).sinora_session||'';
       const ip=req.socket.remoteAddress||'unknown';
       if(path==='/api/account/register'&&req.method==='POST'){
