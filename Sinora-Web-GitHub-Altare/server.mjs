@@ -40,6 +40,19 @@ export function createSinoraServer({accounts=createAccountRouter(poolFromEnv()),
       if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Method not allowed'});
       if(u.pathname.startsWith('/api/')){
         if(u.pathname==='/api/health')return json(res,200,{ok:true});
+        if(u.pathname==='/api/diagnostics/source-connectivity'){
+          let session;try{session=await accounts.sessionFromRequest(req);}catch{return json(res,503,{error:'اتصال به حساب برقرار نشد. دوباره تلاش کنید.'});}
+          if(!session)return json(res,401,{error:'برای اجرای آزمایش ابتدا وارد حساب شوید.'});
+          const started=Date.now();
+          try{
+            // HEAD only against the configured, fixed source host. No media is downloaded and no arbitrary URL is accepted.
+            const response=await fetch('http://drive3.google.dlserver8080.info/',{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(8000)});
+            return json(res,200,{ok:true,reachable:true,status:response.status,durationMs:Date.now()-started,contentType:response.headers.get('content-type'),server:response.headers.get('server')});
+          }catch(error){
+            const timedOut=error?.name==='TimeoutError'||error?.cause?.code==='ETIMEDOUT';
+            return json(res,200,{ok:true,reachable:false,durationMs:Date.now()-started,error:timedOut?'timeout':'connection_failed'});
+          }
+        }
         if(u.pathname==='/api/playback/movie'||u.pathname==='/api/playback/seasons'){
           let session;try{session=await accounts.sessionFromRequest(req);}catch{return json(res,503,{error:'اتصال به حساب برقرار نشد. دوباره تلاش کنید.'});}
           if(!session)return json(res,401,{error:'برای تماشا ابتدا وارد حساب شوید.'});
