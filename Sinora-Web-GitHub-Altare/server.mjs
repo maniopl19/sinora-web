@@ -3,6 +3,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { catalogPath, fetchCatalog } from './catalog.mjs';
+import { fetchPersianChannels } from './iptv.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 const port=Number(process.env.PORT||3000);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.ttf':'font/ttf','.svg':'image/svg+xml'};
@@ -38,6 +39,7 @@ export function createSinoraServer({catalogFetch=fetchCatalog}={}){
       if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Method not allowed'});
       if(u.pathname.startsWith('/api/')){
         if(u.pathname==='/api/health')return json(res,200,{ok:true});
+        if(u.pathname==='/api/live-tv'){try{return json(res,200,{items:await fetchPersianChannels()});}catch{return json(res,502,{error:'دریافت فهرست شبکه‌ها ناموفق بود؛ بعداً دوباره تلاش کنید.'});}}
         if(u.pathname==='/api/playback/movie'||u.pathname==='/api/playback/seasons'){
           const id=u.searchParams.get('id')||'';if(!/^\d{1,8}$/.test(id)||Number(id)<1)return json(res,400,{error:'شناسه معتبر نیست.'});
           try{
@@ -53,7 +55,7 @@ export function createSinoraServer({catalogFetch=fetchCatalog}={}){
       }
       let requested;try{requested=decodeURIComponent(u.pathname);}catch{return json(res,400,{error:'Invalid path'});}
       const filename=path.resolve(root,'.'+(requested==='/'?'/index.html':requested));if(!filename.startsWith(root+path.sep))return json(res,403,{error:'Forbidden'});
-      try{const stat=await fs.stat(filename);if(!stat.isFile())return json(res,404,{error:'Not found'});res.writeHead(200,{...headers,'Content-Type':mime[path.extname(filename)]||'application/octet-stream','Cache-Control':'no-cache'});if(req.method==='HEAD')return res.end();return res.end(await fs.readFile(filename));}catch{return json(res,404,{error:'Not found'});}
+      try{const stat=await fs.stat(filename);if(!stat.isFile())return json(res,404,{error:'Not found'});const pageHeaders=requested==='/tv.html'?{...headers,'Content-Security-Policy':"default-src 'self'; img-src 'self' data: https: http:; media-src https: http: blob:; style-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; connect-src 'self' https: http:; object-src 'none'; base-uri 'self'"}:headers;res.writeHead(200,{...pageHeaders,'Content-Type':mime[path.extname(filename)]||'application/octet-stream','Cache-Control':'no-cache'});if(req.method==='HEAD')return res.end();return res.end(await fs.readFile(filename));}catch{return json(res,404,{error:'Not found'});}
     }catch{return json(res,500,{error:'خطای داخلی سرور'});}
   });
 }
