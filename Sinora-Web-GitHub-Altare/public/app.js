@@ -198,10 +198,35 @@ async function versionsPage(id){
   if(id!==state.routeId)return;const onScroll=()=>{if(underfilled())schedule();};window.addEventListener('scroll',onScroll);window.addEventListener('resize',onScroll);window.addEventListener('wheel',onScroll);window.addEventListener('keydown',onScroll);document.addEventListener('visibilitychange',onScroll);infiniteCleanup=()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',onScroll);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);window.removeEventListener('wheel',onScroll);window.removeEventListener('keydown',onScroll);};schedule();
 }
 
+// Prefer native playback only for recognised television browsers.
+function playbackDevice(ua,touch=0){
+  ua=String(ua||'');
+  if(/tizen|web0s|webos|smart[ -]?tv|hbbtv|netcast|googletv|android tv|aft[bmst]|bravia/i.test(ua))return 'tv';
+  if(/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&touch>1))return 'ios';
+  if(/android/i.test(ua))return 'android';
+  if(/windows/i.test(ua))return 'windows';
+  return 'desktop';
+}
+function externalPlayerOptions(raw,device){
+  let u;try{u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return [];}catch{return [];}
+  const url=u.href; const intent=(pkg)=>`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.slice(0,-1)};package=${pkg};type=video/*;end`;
+  if(device==='android')return [{name:'VLC',href:intent('org.videolan.vlc')},{name:'MX Player',href:intent('com.mxtech.videoplayer.ad')}];
+  if(device==='ios')return [{name:'VLC',href:'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url)},{name:'Infuse',href:'infuse://x-callback-url/play?url='+encodeURIComponent(url)}];
+  if(device==='windows')return [{name:'VLC (فایل پخش)',href:'data:audio/x-mpegurl;charset=utf-8,'+encodeURIComponent('#EXTM3U\n#EXTINF:-1,Sinora\n'+url+'\n'),download:'sinora.m3u'}];
+  return [{name:'VLC',href:'vlc://'+url}];
+}
+function showExternalPlayers(url,device){
+  const list=$('#source-list');if(!list)return;
+  const options=externalPlayerOptions(url,device);if(!options.length){toast('لینک پخش معتبر نیست.');return;}
+  let panel=$('#external-player-choices');if(!panel){panel=document.createElement('div');panel.id='external-player-choices';panel.className='state';list.appendChild(panel);}
+  const buttons=options.map(o=>`<a class="button primary" href="${esc(o.href)}" ${o.download?`download="${esc(o.download)}"`:''}>▶ ${esc(o.name)}</a>`).join(' ');
+  panel.innerHTML=`<h2>پخش با برنامهٔ دیگر</h2><p>ابتدا پلیر را نصب کنید؛ سپس یکی از گزینه‌ها را انتخاب کنید. پخش به اینترنت دستگاه و دسترسی منبع بستگی دارد.</p><div class="actions">${buttons}</div><p>زمان تماشا در پلیر خارجی در آمار سینورا ثبت نمی‌شود.</p><p><a class="button small" href="https://www.videolan.org/vlc/" target="_blank" rel="noopener noreferrer">دریافت VLC</a></p>`;
+  panel.scrollIntoView();const a=panel.querySelector('a');if(a)a.focus();
+}
 function playableSources(sources){return Array.isArray(sources)?sources.filter(x=>x && safeUrl(x.url)):[];}
 function sourceCategory(s){const text=(txt(s.quality)+' '+txt(s.label)+' '+txt(s.url)).toLowerCase();if(/تیزر|trailer/.test(text))return '';if(/دوبله|dubbed|dub[ ._-]/.test(text))return 'دوبله';if(/پرده|camrip|hdcam|\bcam\b/.test(text))return 'پرده‌ای';if(/زیرنویس|زيرنويس|subtitle|subbed|softsub|hardsub|farsi[ ._-]sub|sub\b/.test(text))return 'زیرنویس';return 'نسخه اصلی';}
 const signInWall=()=>`<div class="state"><h2>برای تماشا وارد حساب شوید</h2><p>ساخت حساب و تماشای آثار رایگان و بدون اشتراک است.</p><a class="button primary" data-login-to-watch href="#/account">ورود یا ساخت حساب رایگان</a></div>`;
-function sourceRows(sources,mediaKey,episode=''){const list=playableSources(sources),groups={};list.forEach((s,i)=>{const category=sourceCategory(s);if(!category)return;const info=txt(s.quality)+' '+txt(s.url),match=info.match(/(?:^|[^0-9])(2160|1080|720|480|360)(?:p|[^0-9]|$)/i),resolution=match?Number(match[1]):0;const rank=(location.protocol==='https:' && safeUrl(s.url).startsWith('http:')?100:0)+(resolution===720?0:resolution===480?1:resolution===1080?2:resolution?3:4);if(!groups[category]||rank<groups[category].rank)groups[category]={index:i,rank,source:s};});const categories=['زیرنویس','دوبله','پرده‌ای','نسخه اصلی'].filter(x=>groups[x]);return categories.length?categories.map(label=>{const chosen=groups[label],insecure=location.protocol==='https:'&&safeUrl(chosen.source.url).startsWith('http:');return `<div class="source-row ${insecure?'source-insecure':''}"><div><strong>${esc(label)}</strong>${insecure?'<p class="source-warning">این منبع فقط HTTP است و در سایت امن پخش نمی‌شود.</p>':''}</div><button class="button small purple" data-play-key="${esc(mediaKey)}" data-source-index="${chosen.index}" data-episode="${esc(episode)}">▶ پخش</button></div>`;}).join(''):stateBox('منبع پخش در دسترس نیست','نسخه‌ای برای پخش دریافت نشد.');}
+function sourceRows(sources,mediaKey,episode=''){const list=playableSources(sources),groups={};list.forEach((s,i)=>{const category=sourceCategory(s);if(!category)return;const info=txt(s.quality)+' '+txt(s.url),match=info.match(/(?:^|[^0-9])(2160|1080|720|480|360)(?:p|[^0-9]|$)/i),resolution=match?Number(match[1]):0;const rank=(location.protocol==='https:' && safeUrl(s.url).startsWith('http:')?100:0)+(resolution===720?0:resolution===480?1:resolution===1080?2:resolution?3:4);if(!groups[category]||rank<groups[category].rank)groups[category]={index:i,rank,source:s};});const categories=['زیرنویس','دوبله','پرده‌ای','نسخه اصلی'].filter(x=>groups[x]);return categories.length?categories.map(label=>{const chosen=groups[label],insecure=location.protocol==='https:'&&safeUrl(chosen.source.url).startsWith('http:');return `<div class="source-row ${insecure?'source-insecure':''}"><div><strong>${esc(label)}</strong>${insecure?'<p class="source-warning">این منبع HTTP است؛ پشتیبانی به دستگاه و پلیر بستگی دارد.</p>':''}</div><button class="button small purple" data-play-key="${esc(mediaKey)}" data-source-index="${chosen.index}" data-episode="${esc(episode)}">▶ پخش</button></div>`;}).join(''):stateBox('منبع پخش در دسترس نیست','نسخه‌ای برای پخش دریافت نشد.');}
 
 async function details(kind,id,route){
   setActive(kind==='series'?'series':'movies');const key=`${kind}:${id}`,m=known[key] || transientKnown[key] || favorites.find(x=>keyOf(x)===key) || history.find(x=>x.media && keyOf(x.media)===key)?.media;
@@ -221,12 +246,15 @@ async function details(kind,id,route){
   }catch(e){if(route===state.routeId)$('#source-list').innerHTML=stateBox('دریافت منابع پخش ناموفق بود',e.message,true);}
 }
 async function play(key,index,episode){
+  const playRoute=state.routeId;
   try{if(!window.SinoraAccounts||!await window.SinoraAccounts.checkSession()){const target=$('#source-list');if(target)target.innerHTML=signInWall();toast('برای تماشا ابتدا وارد حساب شوید.');return;}}catch(e){toast('بررسی حساب ممکن نشد. اتصال را بررسی کنید.');return;}
+  if(playRoute!==state.routeId)return;
   const m=known[key] || transientKnown[key] || favorites.find(x=>keyOf(x)===key);if(!m)return;
   const entity=episode ? state.episodes?.[episode] : m; const source=playableSources(entity?.sources)[index];const url=safeUrl(source?.url);if(!url){toast('منبع پخش معتبر نیست.');return;}
-  if(location.protocol==='https:' && url.startsWith('http:')) {toast('لینک این ویدیو HTTP است؛ مرورگر در سایت HTTPS آن را مسدود می‌کند. به منبع امن HTTPS و فرمت سازگار نیاز است.',9000);return;}
+  const device=playbackDevice(navigator.userAgent,navigator.maxTouchPoints||0);
+  if(device!=='tv'){showExternalPlayers(url,device);return;}
   state.videoKey=key;video.setAttribute('data-sinora-kind',typeOf(m));$('#player-title').textContent=episode ? `${titleOf(m)} · ${txt(entity.title)}`:titleOf(m);
-  $('#player-message').textContent='پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.';video.src=url;
+  $('#player-message').textContent=location.protocol==='https:'&&url.startsWith('http:')?'در حال تلاش برای پخش؛ مرورگر تلویزیون ممکن است منبع HTTP را در سایت HTTPS مسدود کند.':'پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.';video.src=url;
   const previous=history.find(x=>x.media && keyOf(x.media)===key && x.source===url);video.onloadedmetadata=()=>{if(previous?.seconds>0 && previous.seconds<video.duration-5)video.currentTime=previous.seconds;};
   rememberHistory(m,0,0,url); try{window.history.pushState({sinoraPlayer:true},'',location.href);}catch{} if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
   const attempt=video.play(); if(attempt && typeof attempt.catch==='function') attempt.catch(()=>{$('#player-message').textContent='برای شروع، دکمهٔ پخش را فشار دهید. اگر پخش نشد، ممکن است فرمت یا دسترسی منبع پشتیبانی نشود.';});
