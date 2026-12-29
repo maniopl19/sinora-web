@@ -3,7 +3,6 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { catalogPath, fetchCatalog } from './catalog.mjs';
-import { poolFromEnv, createAccountRouter } from './account-http.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 const port=Number(process.env.PORT||3000);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.ttf':'font/ttf','.svg':'image/svg+xml'};
@@ -23,7 +22,7 @@ export function publicCatalog(value){
   }
   return result;
 }
-export function createSinoraServer({accounts=createAccountRouter(poolFromEnv()),catalogFetch=fetchCatalog}={}){
+export function createSinoraServer({catalogFetch=fetchCatalog}={}){
   const cache=new Map(),mediaIndex=new Map();
   function indexMovies(items){for(const m of items){if(!m||typeof m!=='object'||!/^\d+$/.test(String(m.id||''))||['serie','series'].includes(String(m.type||''))||!Array.isArray(m.sources))continue;const k=String(m.id);mediaIndex.delete(k);mediaIndex.set(k,{media:m,until:Date.now()+30*60*1000});if(mediaIndex.size>3000)mediaIndex.delete(mediaIndex.keys().next().value);}}
   async function getCatalog(pathname,params){
@@ -36,13 +35,10 @@ export function createSinoraServer({accounts=createAccountRouter(poolFromEnv()),
   return http.createServer(async(req,res)=>{
     try{
       const u=new URL(req.url,'http://localhost');
-      if(u.pathname.startsWith('/api/account/'))return await accounts.handler(req,res,u.pathname);
       if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Method not allowed'});
       if(u.pathname.startsWith('/api/')){
         if(u.pathname==='/api/health')return json(res,200,{ok:true});
         if(u.pathname==='/api/playback/movie'||u.pathname==='/api/playback/seasons'){
-          let session;try{session=await accounts.sessionFromRequest(req);}catch{return json(res,503,{error:'اتصال به حساب برقرار نشد. دوباره تلاش کنید.'});}
-          if(!session)return json(res,401,{error:'برای تماشا ابتدا وارد حساب شوید.'});
           const id=u.searchParams.get('id')||'';if(!/^\d{1,8}$/.test(id)||Number(id)<1)return json(res,400,{error:'شناسه معتبر نیست.'});
           try{
             if(u.pathname.endsWith('/seasons'))return json(res,200,{items:await getCatalog('/api/seasons',new URLSearchParams({id}))});
