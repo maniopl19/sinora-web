@@ -1,0 +1,12 @@
+/* Small, dismissible notice; no layout or player changes. */
+.http-playback-notice[hidden]{display:none!important}
+.http-playback-notice{background:#191d27;border-bottom:1px solid #554b3f;color:#f7f2e9}
+.http-notice-inner{max-width:1680px;box-sizing:border-box;margin:0 auto;padding:14px 4%;display:flex;align-items:center;flex-wrap:wrap}
+.http-notice-copy{flex:1 1 420px;min-width:0;margin-left:18px}
+.http-notice-copy strong{display:block;color:#f3d29a;font-size:15px;line-height:1.8}
+.http-notice-copy p{margin:2px 0;color:#e1e0df;font-size:13px;line-height:1.9}
+.http-notice-link{display:inline-block;margin:6px 0 6px 14px;padding:9px 15px;border:1px solid #e5c18a;border-radius:8px;background:#e5c18a;color:#19150f;text-align:center;font-size:13px;font-weight:bold;text-decoration:none}
+.http-notice-link:hover,.http-notice-link:focus{background:#f0d4a6;outline:2px solid #fff;outline-offset:3px}
+.http-notice-close{flex:none;width:38px;height:38px;margin:6px 0;border:1px solid #666878;border-radius:8px;background:#262a34;color:#fff;font:24px/1 Arial,sans-serif;cursor:pointer}
+.http-notice-close:focus{outline:2px solid #f3d29a;outline-offset:3px}
+@media(max-width:700px){.http-notice-inner{padding:12px 4%}.http-notice-copy{flex-basis:100%;margin:0 0 6px}.http-notice-copy p{font-size:12px}.http-notice-link{flex:1;margin-left:10px}.http-notice-close{width:40px;height:40px}}
