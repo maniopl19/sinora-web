@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12"><meta name="description" content="سینورا؛ دنیایی از داستان‌ها برای تماشا">
+  <title>سینورا | دنیای داستان‌ها</title><link rel="icon" href="/assets/sinora-gold-mark.png"><link rel="stylesheet" href="/sinora-tv13.css"><link rel="stylesheet" href="/sinora-premiere-v1.css"><link rel="stylesheet" href="/http-notice-v1.css">
+  <script defer src="/start-check-tv17.js"></script>
+  <script defer src="/polyfills-tv7.js"></script>
+  <script defer src="/app-core-tv17.js?v=20261229-2"></script>
+  <script defer src="/player-enhancements-v2.js"></script>
+  <script defer src="/screen-nav-v1.js"></script>
+  <script defer src="/http-notice-v1.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوا</a>
+  <header class="site-header"><div class="header-inner">
+    <a href="#/" class="brand" aria-label="سینورا، خانه"><img src="/assets/sinora-gold-mark.png" alt=""><span><strong>SINORA</strong><small>دنیای داستان‌ها</small></span></a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="باز کردن منو">☰ <span>منو</span></button>
+    <nav id="primary-nav" class="nav" aria-label="ناوبری اصلی">
+      <a href="#/" data-nav="home">خانه</a><a href="#/movies" data-nav="movies">فیلم‌ها</a><a href="#/series" data-nav="series">سریال‌ها</a><a href="#/kids" data-nav="kids">کودک</a><a href="#/versions" data-nav="versions">زیرنویس و دوبله</a><a href="#/countries" data-nav="countries">کشورها</a><a href="#/favorites" data-nav="favorites">فهرست من</a><a href="#/history" data-nav="history">ادامه تماشا</a>
+    </nav>
+    <a class="search-link" href="#/search" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.1 4.1"/></svg><span>جست‌وجو</span><kbd>/</kbd></a>
+  </div></header>
+  <aside id="http-playback-notice" class="http-playback-notice" aria-label="راهنمای پخش داخل سایت" hidden>
+    <div class="http-notice-inner">
+      <div class="http-notice-copy"><strong>برای پخش داخل سایت</strong><p>اگر ویدیو در این صفحه پخش نشد، نسخهٔ HTTP سینورا را امتحان کنید. ارتباط HTTP رمزگذاری‌شده نیست؛ اطلاعات حساس وارد نکنید.</p></div>
+      <a class="http-notice-link" href="http://sinora-web.go.altare.global/#/">باز کردن نسخهٔ HTTP <span aria-hidden="true">←</span></a>
+      <button class="http-notice-close" type="button" aria-label="بستن راهنمای پخش">×</button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"><div class="loading-screen"><div class="spinner"></div><p>در حال آماده‌سازی سینورا...</p></div></main>
+  <footer class="footer"><div><strong>SINORA</strong><span>هر داستان، دریچه‌ای تازه</span></div><p>سینورا · ساخته‌شده برای دوست‌داران داستان</p><div class="footer-links"><a href="https://github.com/MRcodad" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://t.me/Iamthemani" target="_blank" rel="noopener noreferrer">Telegram</a></div></footer>
+  <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
+    <div class="player-topline"><div><span class="player-overline">SINORA / SCREENING ROOM</span><h2 id="player-title">پخش</h2><span class="player-subline">اتاق تماشای سینورا</span></div><button id="close-player" class="player-close" aria-label="بستن پخش‌کننده">✕ <span>بستن</span></button></div>
+    <div class="player-screen"><video id="video" controls playsinline preload="metadata"></video></div>
+    <div class="player-deck">
+      <div class="player-progress-line" dir="ltr"><span id="player-current">00:00</span><input id="player-seek" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش" disabled><span id="player-duration">--:--</span></div>
+      <div class="player-controls">
+        <div class="player-control-group"><button class="player-control primary-control" id="player-toggle" type="button" aria-label="پخش">▶ <span>پخش</span></button><button class="player-control" id="player-back" type="button" aria-label="ده ثانیه عقب">↶ ۱۰</button><button class="player-control" id="player-forward" type="button" aria-label="ده ثانیه جلو">۱۰ ↷</button></div>
+        <div class="player-control-group player-options"><button class="player-control" id="player-mute" type="button" aria-label="بی‌صدا">صدا</button><label class="player-speed-label" for="player-speed">سرعت</label><select class="player-control player-speed" id="player-speed" aria-label="سرعت پخش"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button class="player-control" id="player-subtitles" type="button">زیرنویس VTT</button><input id="player-subtitle-file" type="file" accept=".vtt,text/vtt" tabindex="-1"><button class="player-control" id="player-fullscreen" type="button">تمام‌صفحه</button></div>
+      </div>
+      <div class="player-jump"><label for="player-jump-time">رفتن به زمان</label><input id="player-jump-time" class="player-control player-jump-time" type="text" inputmode="numeric" placeholder="17:00" aria-label="زمان مورد نظر، برای مثال ۱۷:۰۰" maxlength="12" dir="ltr"><button id="player-jump-go" class="player-control" type="button">برو</button><span>مثلاً 17:00</span></div>
+      <p id="player-message" class="player-message" role="status">پخش به پشتیبانی مرورگر از فرمت و دسترسی به منبع بستگی دارد.</p>
+      <p class="player-hint">برای کنترل دقیق‌تر می‌توانید از کنترل‌های خود ویدیو هم استفاده کنید. زیرنویس فقط WebVTT است و به پشتیبانی مرورگر بستگی دارد.</p>
+    </div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body></html>
